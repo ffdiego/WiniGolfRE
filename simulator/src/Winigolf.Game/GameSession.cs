@@ -46,6 +46,19 @@ internal sealed class GameSession(Course[] courses)
         Shot = result; priorStrokes = count; Time = 0; Paused = false;
     }
 
+    // Online turn clock: the stroke counts, with the usual limit penalty, and the ball stays.
+    public void ForfeitStroke()
+    {
+        if (!CanShoot) throw new InvalidOperationException("A bola não está pronta para uma tacada.");
+        var count = Strokes;
+        var ball = Ball with { Velocity = default, BounceCount = 0 };
+        var last = count + 1 == 7;
+        Shot = new ShotResult(Simulator.VersionFor(Policy), Course.Id, Course.Name, Course.DataHash, Simulator.StepSeconds,
+            last ? EndReason.StrokeLimitReached : EndReason.Stopped, 0, last ? 9 : count + 1, last ? 2 : 0,
+            ball, [new Frame(0, ball, [])]);
+        priorStrokes = count; Time = 0; Paused = false;
+    }
+
     public void Advance(double elapsed)
     {
         if (!double.IsFinite(elapsed) || elapsed < 0) throw new ArgumentOutOfRangeException(nameof(elapsed));

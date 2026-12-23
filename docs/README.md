@@ -26,6 +26,8 @@ O [multiplayer presencial com celulares e tela grande](29-plano-multiplayer-celu
 
 A [cena ocupa a janela inteira](28-cena-na-janela-inteira-e-captura-com-velocidade.md), com interface sobreposta e uma animação de entrada no buraco que usa a velocidade de chegada, gravidade e contato amortecido com a borda.
 
+A [versão web](30-versao-web-com-servidor.md) tem página própria e um servidor C# que usa o mesmo motor: perfil com nome e cor, lista de partidas e turnos por WebSocket.
+
 - [Dados dos 36 campos](dados/campos/) e [resumo](dados/campos-resumo.json).
 - [Extração e catálogo](08-extracao-dos-36-campos.md), [atlas](diagramas/campos-atlas.svg) e [auditoria geométrica](dados/auditoria-geometria-fisica.json).
 - [Paredes internas e Splitt](10-splitt-e-paredes-internas.md).
