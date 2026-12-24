@@ -40,14 +40,34 @@ cd web && npm install && npm run build && cd ..
 dotnet run --project simulator/src/Winigolf.Server
 ```
 
-Ou só com Docker, sem instalar SDK nem Node:
+Abra `http://localhost:8080`, escolha nome e cor e crie uma partida. Outras pessoas entram pela lista, pelo código ou pelo link de convite.
+
+### Com Docker
+
+Não precisa instalar o SDK nem o Node. O `Dockerfile` compila a página e o servidor:
 
 ```bash
 docker build -t winigolf .
 docker run --rm -p 8080:8080 winigolf
 ```
 
-Abra `http://localhost:8080`, escolha nome e cor e crie uma partida. Outras pessoas entram pela lista, pelo código ou pelo link de convite.
+Para deixar sempre ligado, inclusive depois de reiniciar a máquina:
+
+```bash
+docker run -d --name winigolf --restart unless-stopped -p 8080:8080 winigolf
+```
+
+- **Outra porta:** mude só o primeiro número, por exemplo `-p 80:8080`.
+- **Outras opções:** as da seção `Server` de [`appsettings.json`](simulator/src/Winigolf.Server/appsettings.json) entram com `-e`, por exemplo `-e WINIGOLF_Server__TurnSeconds=90`.
+- **Verificar a imagem:** `docker run --rm winigolf --self-test`.
+- **Atualizar:** o contêiner não guarda dados, e recriá-lo encerra as partidas em andamento.
+
+  ```bash
+  git pull
+  docker build -t winigolf .
+  docker rm -f winigolf
+  docker run -d --name winigolf --restart unless-stopped -p 8080:8080 winigolf
+  ```
 
 ## Limites e origem dos dados
 

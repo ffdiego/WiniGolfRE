@@ -58,17 +58,7 @@ Para mexer na página com recarga automática, deixe o servidor rodando e use `n
 
 Para publicar, compile a página **antes**: `dotnet publish simulator/src/Winigolf.Server -c Release -o <pasta>`. A pasta contém tudo; a máquina precisa do runtime ASP.NET Core 10. Porta, tempos e limite de salas ficam na seção `Server` de `appsettings.json` ou em variáveis como `WINIGOLF_Server__Port`. Na internet, coloque um proxy com HTTPS à frente, com suporte a WebSocket.
 
-### Docker
-
-O `Dockerfile` da raiz compila a página e o servidor. Para deixar rodando e voltar junto com o Docker depois de reiniciar a máquina:
-
-```bash
-docker build -t winigolf .
-docker run -d --name winigolf --restart unless-stopped -p 8080:8080 winigolf
-docker run --rm winigolf --self-test   # verificações dentro da imagem
-```
-
-Para usar outra porta na máquina, mude só o primeiro número (`-p 80:8080`). As demais opções entram como `-e WINIGOLF_Server__TurnSeconds=90`. Depois de um `git pull`, repita o `build`, rode `docker rm -f winigolf` e o `run` de novo. O contêiner não guarda dados, e recriá-lo encerra as partidas em andamento.
+Para rodar com Docker, veja o [README](../README.md#com-docker).
 
 As mensagens estão em `Protocol.cs`, espelhadas em `web/src/protocol.ts`; altere as duas juntas.
 
