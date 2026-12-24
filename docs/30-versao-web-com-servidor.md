@@ -28,6 +28,8 @@ A força é proporcional ao tamanho do arraste na tela, com 100% = 250 unidades 
 
 A câmera gira a cada turno, como no original. Em tela em pé, a página mantém o caminho até o buraco próximo da vertical, para a pista caber maior.
 
+Os sons são os seis efeitos originais, nas mesmas situações e volumes de `GameAudio.cs`. A única adição é um toque curto que avisa que chegou a sua vez.
+
 ## Regras acrescentadas para jogar pela internet
 
 | Situação | O que acontece |
@@ -62,5 +64,5 @@ As mensagens estão em `Protocol.cs`, espelhadas em `web/src/protocol.ts`; alter
 
 - As partidas vivem na memória de um único processo: reiniciar o servidor encerra todas, e não dá para dividir salas entre vários servidores.
 - Não há contas, histórico, recordes nem moderação de nomes.
-- Os sons da página são sintetizados. Os WAVs originais não são usados porque não têm licença de redistribuição identificada. Os dados dos campos também vêm do jogo original: avalie isso antes de abrir ao público.
+- A página inclui os seis WAVs originais, a pedido do usuário, para uso próprio. Eles não têm licença de redistribuição identificada, e os dados dos campos também vêm do jogo original: reavalie os dois antes de hospedar a página para outras pessoas.
 - Verificado em Chromium, com toque e telas de celular emulados. Falta testar em aparelhos reais, Safari e Firefox, e medir com muitas partidas simultâneas.

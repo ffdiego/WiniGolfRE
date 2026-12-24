@@ -7,7 +7,7 @@ import { Playback } from './playback';
 import { COLORS, type Course, type PlayerView, type Point, type Profile, type RoomSummary, type RoomView, type ServerMessage } from './protocol';
 import { BALL_RADIUS, CourseView, type BallLook, type Screen } from './scene';
 import { blockedScreen, GameScreen, HomeScreen, resultScreen, toast, waitingScreen, type Actions } from './screens';
-import { play, unlockSound } from './sound';
+import { chime, unlockSound } from './sound';
 import { store } from './store';
 
 const AIM_SEND_MS = 50;
@@ -122,7 +122,7 @@ function showRoom(next: RoomView): void {
     clockWarned = false;
     aim.cancel();
     if (match.activeId === me && match.phase === 'aim') {
-      if (next.players.length > 1) play('turn');
+      if (next.players.length > 1) chime();
       if (!document.activeElement || document.activeElement === document.body) canvas.focus({ preventScroll: true });
     }
     // Coming in the middle of a match, start from the final position.
@@ -273,7 +273,7 @@ function speak(player: PlayerView | null, now: number): void {
   const left = clockEnd === null ? Infinity : Math.max(0, Math.ceil((clockEnd - now) / 1000));
   const clock = left <= 20 ? `${left} s para bater` : '';
   if (!mine) { game.say(`Vez de ${player.name}`, player.connected ? clock : 'Esperando a conexão voltar', false); return; }
-  if (left <= 10 && !clockWarned) { clockWarned = true; play('turn'); }
+  if (left <= 10 && !clockWarned) { clockWarned = true; chime(); }
   if (aim.drag) game.say(aim.weak ? 'Solte para cancelar' : `Força ${Math.round(aim.strength * 100)}%`, aim.weak ? '' : clock || 'Solte para bater', true);
   else game.say('Sua vez', clock || (coarse.matches ? 'Arraste para trás e solte' : 'Arraste para trás e solte, ou use as setas e Enter'), true);
 }

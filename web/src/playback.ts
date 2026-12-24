@@ -1,6 +1,6 @@
 // Plays a trajectory received from the server. Nothing here decides anything.
 import type { Point, ShotMessage } from './protocol';
-import { play } from './sound';
+import { play, stopSounds } from './sound';
 
 const STEP_MS = 20;
 
@@ -42,11 +42,11 @@ export class Playback {
     this.shot = shot;
     this.startedAt = performance.now() - shot.elapsedMs;
     this.steps = shot.path.length / 3 - 1;
-    this.cues = [{ step: 0, run: () => play('hit') }, ...shot.bounces.map(step => ({ step, run: () => play('bounce') }))];
-    if (shot.nearMiss !== null) this.cues.push({ step: shot.nearMiss, run: () => play('miss') });
+    this.cues = [{ step: 0, run: () => { stopSounds(); play('hit'); } }, ...shot.bounces.map(step => ({ step, run: () => play('bounce') }))];
+    if (shot.nearMiss !== null) this.cues.push({ step: shot.nearMiss, run: () => play('uh') });
     if (shot.outcome === 'captured')
-      this.cues.push({ step: this.steps, run: () => { play('cup'); if (shot.strokes <= par) play('good'); } });
-    if (shot.penalty > 0) this.cues.push({ step: this.steps, run: () => play('limit') });
+      this.cues.push({ step: this.steps, run: () => play(shot.strokes < par ? 'applause' : 'clap') });
+    if (shot.penalty > 0) this.cues.push({ step: this.steps, run: () => play('laugh') });
     this.cues.sort((a, b) => a.step - b.step);
   }
 
@@ -79,7 +79,7 @@ export class Playback {
     const { time } = this;
     while (this.cues.length && this.cues[0]!.step <= time) {
       const cue = this.cues.shift()!;
-      if ((time - cue.step) * STEP_MS < 250) cue.run();
+      if ((time - cue.step) * STEP_MS <= 150) cue.run();
     }
   }
 }
