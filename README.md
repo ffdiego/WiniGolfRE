@@ -40,6 +40,13 @@ cd web && npm install && npm run build && cd ..
 dotnet run --project simulator/src/Winigolf.Server
 ```
 
+Ou só com Docker, sem instalar SDK nem Node:
+
+```bash
+docker build -t winigolf .
+docker run --rm -p 8080:8080 winigolf
+```
+
 Abra `http://localhost:8080`, escolha nome e cor e crie uma partida. Outras pessoas entram pela lista, pelo código ou pelo link de convite.
 
 ## Limites e origem dos dados

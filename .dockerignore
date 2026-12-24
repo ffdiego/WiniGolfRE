@@ -1,0 +1,13 @@
+# Só entra o que o Dockerfile usa.
+*
+!web
+!simulator/Directory.Build.props
+!simulator/assets/audio
+!simulator/src/Winigolf.Physics
+!simulator/src/Winigolf.Server
+!simulator/src/Winigolf.Game/GameSession.cs
+!docs/dados/campos
+web/node_modules
+**/bin
+**/obj
+simulator/src/Winigolf.Server/wwwroot
