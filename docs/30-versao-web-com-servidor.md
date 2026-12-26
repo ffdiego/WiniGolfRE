@@ -26,6 +26,8 @@ O modo TV com celulares de `Winigolf.Game` (documento 29) continua existindo e n
 
 A força é proporcional ao tamanho do arraste na tela, com 100% = 250 unidades de puxada, e a direção é a vista no chão. Diferente do desktop, a força **não depende da inclinação da câmera**, para que a mesma porcentagem valha igual para todos. O zoom manual acima de 1× estica a escala na mesma proporção: a 3×, chegar aos mesmos 10% pede um arraste três vezes maior, o que dá precisão perto do buraco. Para bater forte, basta reduzir o zoom.
 
+Quando uma cerca, a bandeira ou uma subida cobre a bola em jogo, ela aparece por cima com um contorno escuro. São dois discos com o teste de profundidade invertido, sem transparência.
+
 A porcentagem aparece para todos durante a mira e continua na tela enquanto a bola rola. Só existe o modo do botão esquerdo.
 
 A câmera gira a cada turno, como no original. Em tela em pé, a página mantém o caminho até o buraco próximo da vertical, para a pista caber maior.

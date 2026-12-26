@@ -1,7 +1,7 @@
 // Drawing only: course mesh, balls and an orthographic camera seen from 30° above, with the
 // colors of the desktop client (CourseScene.cs, BallVisual.cs and SceneCamera.cs).
 import {
-  BufferGeometry, CircleGeometry, Color, ColorManagement, CylinderGeometry, DoubleSide, Float32BufferAttribute, Group,
+  BufferGeometry, CircleGeometry, Color, ColorManagement, CylinderGeometry, DoubleSide, Float32BufferAttribute, GreaterDepth, Group,
   LinearSRGBColorSpace, LineBasicMaterial, LineSegments, Mesh, MeshBasicMaterial, OrthographicCamera, Quaternion, Scene,
   ShaderMaterial, SphereGeometry, Vector3, WebGLRenderer,
 } from 'three';
@@ -97,11 +97,44 @@ const SPOTS = Array.from({ length: 28 }, (_, i) => {
 });
 const ballGeometry = new SphereGeometry(BALL_RADIUS, 40, 28);
 const shadowGeometry = new CircleGeometry(5.5, 28);
+const fillGeometry = new CircleGeometry(BALL_RADIUS, 28);
+const OUTLINE_RADIUS = BALL_RADIUS + 1.1;
+const outlineGeometry = new CircleGeometry(OUTLINE_RADIUS, 28);
+
+/**
+ * How far in front of the ball something must be to count as hiding it: enough to skip the ground
+ * the ball rests on, which cuts deeper into the discs on a slope seen from the side.
+ */
+function hiddenBy(course: Course, { x, y }: BallLook, back: Vector3): number {
+  let depth = 1.5;
+  for (const { points } of course.surfaces) {
+    const under = points.every(([ax, ay], i) => {
+      const [bx, by] = points[(i + 1) % points.length]!;
+      return (bx - ax) * (y - ay) - (by - ay) * (x - ax) <= OUTLINE_RADIUS * Math.hypot(bx - ax, by - ay);
+    });
+    if (!under) continue;
+    const [a, b, c] = points as [Point, Point, Point];
+    const normal = world(-(b[2] - a[2]) / (b[0] - a[0]), -(c[2] - b[2]) / (c[1] - b[1]), 1).normalize();
+    const facing = Math.max(0.1, normal.dot(back));
+    depth = Math.max(depth, (OUTLINE_RADIUS * Math.sqrt(1 - Math.min(1, facing * facing)) - BALL_RADIUS * normal.y) / facing + 0.3);
+  }
+  return Math.min(4, depth); // beyond this the slope really is in front of the ball
+}
+
+/** Flat disc that only shows where the course is in front of it: GreaterDepth inverts the usual test. */
+function hiddenDisc(geometry: CircleGeometry, color: number, order: number): Mesh<CircleGeometry, MeshBasicMaterial> {
+  const disc = new Mesh(geometry, new MeshBasicMaterial({ color, depthFunc: GreaterDepth, depthWrite: false }));
+  disc.renderOrder = order; // after the course, before the ball itself
+  return disc;
+}
 
 class BallMesh {
   readonly group = new Group();
   readonly ball: Mesh<SphereGeometry, ShaderMaterial>;
   readonly shadow: Mesh<CircleGeometry, MeshBasicMaterial>;
+  /** Ball with a dark outline seen through whatever covers it. */
+  private readonly outline = hiddenDisc(outlineGeometry, 0x0e1922, -2);
+  private readonly fill = hiddenDisc(fillGeometry, 0xffffff, -1);
   private readonly last = new Vector3(NaN);
 
   constructor() {
@@ -127,7 +160,7 @@ class BallMesh {
     }));
     this.shadow = new Mesh(shadowGeometry, new MeshBasicMaterial({ color: 0x1e4032, transparent: true, depthWrite: false }));
     this.shadow.rotation.x = -Math.PI / 2;
-    this.group.add(this.shadow, this.ball);
+    this.group.add(this.shadow, this.outline, this.fill, this.ball);
   }
 
   update(look: BallLook): void {
@@ -151,9 +184,20 @@ class BallMesh {
     this.ball.material.transparent = look.ghost;
     this.ball.material.depthWrite = !look.ghost;
     this.group.renderOrder = look.ghost ? 2 : 1;
+    // Only the ball in play, and not while it sinks into the cup, where the ground hides it on purpose.
+    this.outline.visible = this.fill.visible = !look.ghost && look.clipZ === undefined;
+    this.fill.material.color.set(look.color);
   }
 
-  dispose(): void { this.ball.material.dispose(); this.shadow.material.dispose(); }
+  /** Turns the discs to the camera. */
+  face(rotation: Quaternion, back: Vector3, depth: number): void {
+    for (const disc of [this.outline, this.fill]) {
+      disc.quaternion.copy(rotation);
+      disc.position.copy(this.ball.position).addScaledVector(back, depth);
+    }
+  }
+
+  dispose(): void { for (const mesh of [this.ball, this.shadow, this.outline, this.fill]) mesh.material.dispose(); }
 }
 
 export class CourseView {
@@ -283,6 +327,8 @@ export class CourseView {
     camera.updateProjectionMatrix();
     camera.position.copy(this.focus).addScaledVector(this.back, 6000);
     camera.lookAt(this.focus);
+    for (const look of looks)
+      this.balls.get(look.id)!.face(camera.quaternion, this.back, this.course ? hiddenBy(this.course, look, this.back) : 0);
     this.renderer.render(this.scene, camera);
   }
 }
