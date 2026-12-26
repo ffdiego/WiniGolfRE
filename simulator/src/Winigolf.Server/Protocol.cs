@@ -51,5 +51,5 @@ internal sealed record AimMessage(int Turn, double X, double Y) { public string 
 /// The page only plays it. EndVx/EndVy feed the animation of the ball falling into the cup.
 /// </summary>
 internal sealed record ShotMessage(int Turn, string PlayerId, IReadOnlyList<double> Path, IReadOnlyList<int> Bounces,
-    int? NearMiss, ShotOutcome Outcome, int Strokes, int Penalty, double EndVx, double EndVy, double ElapsedMs)
+    int? NearMiss, ShotOutcome Outcome, int Strokes, int Penalty, double EndVx, double EndVy, double Strength, double ElapsedMs)
 { public string Type => "shot"; }

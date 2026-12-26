@@ -18,11 +18,13 @@ internal sealed class Seat(string id, Course[] courses)
 internal sealed class OnlineMatch
 {
     private const int MaxSteps = 6000;
+    private const double MaxPull = 250; // limit of ShotMode.Mode1
     private readonly Random random;
     private int active;
 
     public Course[] Courses { get; }
-    public IReadOnlyList<Seat> Seats { get; }
+    /// <summary>In playing order, which changes at every course.</summary>
+    public IReadOnlyList<Seat> Seats { get; private set; }
     public int Hole { get; private set; }
     public Phase Phase { get; private set; }
     /// <summary>Changes whenever somebody new may shoot; aims and shots must quote it.</summary>
@@ -32,6 +34,8 @@ internal sealed class OnlineMatch
     /// <summary>Camera direction, shared so that everybody sees the same view. Never enters the physics.</summary>
     public double Yaw { get; private set; } = -.35;
     public double YawDelta { get; private set; }
+    /// <summary>Strength of the last shot, 0 to 100.</summary>
+    private double strength;
 
     public Course Course => Courses[Hole];
     public Seat Active => Seats[active];
@@ -56,6 +60,7 @@ internal sealed class OnlineMatch
         if (!double.IsFinite(length) || length < 5) return false;
         // Without yaw or tilt the engine reads the drag directly in course axes (screen y points down).
         var impulse = Aim.FromDrag(pullX, -pullY, ShotMode.Mode1, 0, 0);
+        strength = Math.Min(100, length / MaxPull * 100);
         var session = Active.Session;
         var trial = Simulator.Run(session.Course, session.Ball with { Velocity = impulse, BounceCount = 0 },
             MaxSteps, session.Strokes, session.Policy);
@@ -110,6 +115,8 @@ internal sealed class OnlineMatch
         {
             if (Hole + 1 >= Courses.Length) { Over = true; return; }
             Hole++;
+            // Fewest strokes so far play first; ties keep the order they had.
+            Seats = Seats.OrderBy(s => s.Left).ThenBy(s => s.Session.Scores.Values.Sum()).ToArray();
             foreach (var seat in Seats) seat.Session.Select(Hole);
             first = 0;
         }
@@ -150,7 +157,7 @@ internal sealed class OnlineMatch
         {
             EndReason.Captured => ShotOutcome.Captured, EndReason.BounceLimitReset => ShotOutcome.BounceLimit,
             _ => ShotOutcome.Stopped
-        }, shot.StrokeCount, shot.Penalty, shot.FinalState.Velocity.X, shot.FinalState.Velocity.Y, elapsedMs);
+        }, shot.StrokeCount, shot.Penalty, shot.FinalState.Velocity.X, shot.FinalState.Velocity.Y, Math.Round(strength, 1), elapsedMs);
     }
 
     public MatchView View(double? remainingMs) => new(Courses.Select(c => c.Id).ToArray(), Hole, Active.Id, Phase, Turn,

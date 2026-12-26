@@ -100,6 +100,9 @@ input::placeholder { color: var(--muted); opacity: 1; font-weight: 500; }
 .course strong { font-size: 1.625rem; font-weight: 800; letter-spacing: -.02em; line-height: 1.15; }
 .course .par { color: var(--mint); font-weight: 700; }
 .tools { display: flex; }
+/* Zoomed in, the course passes behind the texts. */
+.course, .tools, .game footer { background: rgb(14 25 34 / .82); border-radius: 11px; }
+.course, .game footer { padding: 6px 12px; margin-left: -12px; }
 .game aside { grid-area: 2 / 2; align-self: start; padding: 14px; }
 .game aside h2 { font-size: .9375rem; color: var(--muted); margin: 0 8px 6px; }
 .scores li { display: flex; align-items: center; gap: 9px; min-height: 40px; padding: 0 8px; border-radius: 9px; }
@@ -107,7 +110,7 @@ input::placeholder { color: var(--muted); opacity: 1; font-weight: 500; }
 .name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 650; }
 .scores .strokes { margin-left: auto; font-size: 1.125rem; font-weight: 800; font-variant-numeric: tabular-nums; }
 .scores .total { min-width: 30px; text-align: right; color: var(--muted); font-variant-numeric: tabular-nums; }
-.game footer { grid-area: 3 / 1 / 4 / -1; justify-self: start; display: grid; min-height: 52px; align-content: end; pointer-events: none; }
+.game footer { grid-area: 3 / 1 / 4 / -1; justify-self: start; display: grid; align-content: end; pointer-events: none; }
 .game footer strong { font-size: 1.375rem; font-weight: 800; letter-spacing: -.01em; }
 .game footer.mine strong { color: var(--mint); }
 .detail { color: var(--muted); min-height: 1.3em; }

@@ -1,8 +1,9 @@
-// Slingshot: drag anywhere, let go to shoot. The strength depends on the size of the drag on
-// the screen, never on the zoom, and the direction is the one seen on the ground.
+// Slingshot: drag anywhere, let go to shoot. The direction is the one seen on the ground and the
+// strength is the size of the drag on the screen. Zooming in by hand stretches the scale: at 3x,
+// the same strength takes a drag three times longer, which makes short putts easy on a phone.
 import type { CourseView, Screen } from './scene';
 
-const MAX_PULL = 250; // course units at 100%, same as the engine
+export const MAX_PULL = 250; // course units at 100%, same as the engine
 const DEAD_ZONE = 0.03;
 
 export interface Pull { x: number; y: number }
@@ -62,8 +63,8 @@ export class Aim {
   }
   private zoomTo(zoom: number): void { this.view.zoom = Math.min(4, Math.max(0.35, zoom)); }
 
-  /** Pixels of a 100% drag. */
-  get reach(): number { return Math.min(260, Math.min(this.view.width, this.view.height) * 0.45); }
+  /** Pixels of a 100% drag, which may not fit on the screen when zoomed in. */
+  get reach(): number { return Math.min(260, Math.min(this.view.width, this.view.height) * 0.45) * Math.max(1, this.view.zoom); }
   get strength(): number { return this.drag ? Math.hypot(this.drag.x, this.drag.y) / this.reach : 0; }
   get weak(): boolean { return this.strength < DEAD_ZONE; }
 

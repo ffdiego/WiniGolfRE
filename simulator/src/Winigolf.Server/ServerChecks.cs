@@ -73,6 +73,16 @@ internal static class ServerChecks
         check(finish.Hole == 1 && finish.Active.Id == "a" && finish.Seats.All(s => s.Session.Strokes == 0) &&
             finish.Seats[0].Session.Scores[1] == 1 && finish.Seats[1].Session.Scores[1] == 2, "Next course resets the balls and keeps the scores");
 
+        var order = Match(3, "a", "b", "c");
+        Play(order, Weak); Play(order, HoleInOne); Play(order, HoleInOne); Play(order, HoleInOne); // a: 2, b: 1, c: 1
+        check(order.Hole == 1 && order.Active.Id == "b" && string.Concat(order.Seats.Select(s => s.Id)) == "bca",
+            "Fewest strokes play first on the next course, and ties keep their order");
+        order.Leave("b");
+        while (order.Hole == 1) { order.TimeOut(); order.Advance(); }
+        check(order.Active.Id == "c" && string.Concat(order.Seats.Select(s => s.Id)) == "cab", "Those who left go to the end of the order");
+        order.Shoot("c", order.Turn, 0, 60);
+        check(order.DescribeShot(0)!.Strength == 24, "The strength is shown to everybody");
+
         var limit = Match(1, "a");
         for (var i = 0; i < 7; i++) { check(!limit.Over, "Still playing before the seventh miss"); Play(limit, 6); }
         check(limit.Over && limit.Seats[0].Session.Scores[1] == 9, "Seventh miss scores 9 and ends the match");

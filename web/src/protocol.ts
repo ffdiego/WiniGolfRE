@@ -41,7 +41,10 @@ export interface RoomView {
 export interface ShotMessage {
   type: 'shot'; turn: number; playerId: string; path: number[]; bounces: number[]; nearMiss: number | null;
   outcome: 'captured' | 'stopped' | 'bounceLimit'; strokes: number; penalty: number;
-  endVx: number; endVy: number; elapsedMs: number;
+  endVx: number; endVy: number;
+  /** 0 to 100. */
+  strength: number;
+  elapsedMs: number;
 }
 
 export type ServerMessage =

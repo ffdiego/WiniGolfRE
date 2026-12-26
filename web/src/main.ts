@@ -1,6 +1,6 @@
 import '@fontsource-variable/figtree';
 import './style.css';
-import { Aim, type Pull } from './aim';
+import { Aim, MAX_PULL, type Pull } from './aim';
 import { $, h } from './dom';
 import { Net } from './net';
 import { Playback } from './playback';
@@ -256,12 +256,14 @@ function drawShowcase(now: number, seconds: number): void {
   drawLabels([]);
 }
 
+const percent = (value: number) => `${Math.round(Math.min(100, value))}%`;
+
 function speak(player: PlayerView | null, now: number): void {
   if (!game || !room?.match || !player) return;
   const { match } = room, mine = player.id === me, course = courses[match.courses[match.hole]! - 1]!;
   if (playback) {
-    const { strokes, penalty, outcome } = playback.shot;
-    if (!playback.finished) game.say(mine ? 'Bola em jogo' : `Tacada de ${player.name}`, '', false);
+    const { strokes, penalty, outcome, strength } = playback.shot;
+    if (!playback.finished) game.say(`${mine ? 'Você' : player.name} bateu com ${percent(strength)}`, 'Bola em jogo', false);
     else if (outcome === 'captured') {
       const title = strokes === 1 ? 'Embocou de primeira!' : strokes < course.par ? 'Embocou abaixo do par!' : 'Embocou!';
       game.say(mine ? title : `${player.name}: ${title.toLowerCase()}`, strokes === 1 ? '1 tacada' : `${strokes} tacadas`, mine);
@@ -269,13 +271,16 @@ function speak(player: PlayerView | null, now: number): void {
     else if (outcome === 'bounceLimit') game.say('Rebotes demais', 'A bola volta para a saída.', false);
     return;
   }
+  if (mine && sentTurn === match.turn) return; // the answer to the shot is on its way
   if (match.timedOut) { game.say(mine ? 'Seu tempo acabou' : `O tempo de ${player.name} acabou`, 'Conta uma tacada.', false); return; }
   const left = clockEnd === null ? Infinity : Math.max(0, Math.ceil((clockEnd - now) / 1000));
   const clock = left <= 20 ? `${left} s para bater` : '';
+  if (!mine && remotePull) { game.say(`${player.name} mira com ${percent(Math.hypot(remotePull.x, remotePull.y) / MAX_PULL * 100)}`, clock, false); return; }
   if (!mine) { game.say(`Vez de ${player.name}`, player.connected ? clock : 'Esperando a conexão voltar', false); return; }
   if (left <= 10 && !clockWarned) { clockWarned = true; chime(); }
-  if (aim.drag) game.say(aim.weak ? 'Solte para cancelar' : `Força ${Math.round(aim.strength * 100)}%`, aim.weak ? '' : clock || 'Solte para bater', true);
-  else game.say('Sua vez', clock || (coarse.matches ? 'Arraste para trás e solte' : 'Arraste para trás e solte, ou use as setas e Enter'), true);
+  if (aim.drag) game.say(aim.weak ? 'Solte para cancelar' : `Força ${percent(aim.strength * 100)}`, aim.weak ? '' : clock || 'Solte para bater', true);
+  else game.say('Sua vez', clock || (coarse.matches ? 'Arraste para trás e solte. Zoom com dois dedos deixa a força mais precisa.'
+    : 'Arraste para trás e solte, ou use as setas e Enter. Zoom com a roda deixa a força mais precisa.'), true);
 }
 
 function drawGame(now: number, seconds: number): void {

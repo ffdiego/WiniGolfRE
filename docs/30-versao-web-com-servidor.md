@@ -24,7 +24,9 @@ O modo TV com celulares de `Winigolf.Game` (documento 29) continua existindo e n
 3. Todos recebem a trajetória inteira: posição a cada 20 ms, rebotes e resultado. Nas 864 tacadas de referência isso dá cerca de 4 KB, 9 KB na maior.
 4. O placar só muda no servidor quando a bola termina de rolar. Depois da pausa de `LocalMatch` passa a vez.
 
-A força é proporcional ao tamanho do arraste na tela, com 100% = 250 unidades de puxada, e a direção é a vista no chão. Diferente do desktop, a força **não depende da inclinação da câmera nem do zoom**, para que a mesma puxada valha igual para todos. Só existe o modo do botão esquerdo.
+A força é proporcional ao tamanho do arraste na tela, com 100% = 250 unidades de puxada, e a direção é a vista no chão. Diferente do desktop, a força **não depende da inclinação da câmera**, para que a mesma porcentagem valha igual para todos. O zoom manual acima de 1× estica a escala na mesma proporção: a 3×, chegar aos mesmos 10% pede um arraste três vezes maior, o que dá precisão perto do buraco. Para bater forte, basta reduzir o zoom.
+
+A porcentagem aparece para todos durante a mira e continua na tela enquanto a bola rola. Só existe o modo do botão esquerdo.
 
 A câmera gira a cada turno, como no original. Em tela em pé, a página mantém o caminho até o buraco próximo da vertical, para a pista caber maior.
 
@@ -41,6 +43,8 @@ Os sons são os seis efeitos originais, nas mesmas situações e volumes de `Gam
 | Outra aba do mesmo navegador | É outro jogador, enquanto a primeira estiver aberta |
 | Cor já usada na sala | Recebe a próxima livre; pode trocar antes de começar |
 | Tacada que o motor não resolve | Conta a tacada e a bola não sai do lugar |
+
+A cada pista nova, joga primeiro quem tem menos tacadas no total; empates mantêm a ordem anterior. O placar segue a ordem de jogo.
 
 Só o anfitrião escolhe quantidade e ordem das pistas, se a partida aparece na lista, e começa o jogo. Não se entra em partida já começada.
 

@@ -176,14 +176,15 @@ internal sealed class Room
         var players = match is null
             ? members.Select(m => new PlayerView(m.Player.Id, m.Player.Name, m.Color, m.Player.Connection is not null, false,
                 0, 0, 0, 0, false, false, [])).ToArray()
-            : roster.Select((entry, i) =>
+            : match.Seats.Select(seat =>
             {
-                var session = match.Seats[i].Session;
+                var entry = roster.First(e => e.Id == seat.Id);
+                var session = seat.Session;
                 var ball = session.Ball;
                 var (x, y) = (ball.Position.X, ball.Position.Y);
                 return new PlayerView(entry.Id, entry.Name, entry.Color, entry.Player?.Connection is not null, entry.Player is null,
                     Math.Round(x, 2), Math.Round(y, 2), Math.Round(session.Course.GetSurface(ball.SurfaceId).Height(x, y), 2),
-                    session.Strokes, match.Seats[i].Captured, session.Completed,
+                    session.Strokes, seat.Captured, session.Completed,
                     match.Courses.Select(c => session.Scores.TryGetValue(c.Id, out var score) ? score : (int?)null).ToArray());
             }).ToArray();
         return new(Code, Host.Id, Status, settings, players, match?.View(remaining));
